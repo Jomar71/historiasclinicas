@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historias Clínicas - Auxiliar de Enfermería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR / TOP NAV -->
+    <header class="topbar hidden" id="topbar">
+      <!-- Brand dinámico (logo/nombre configurado por admin) -->
+      <div class="brand" id="brandArea">
+        <img id="brandLogoImg" class="brand-logo hidden" src="" alt="Logo" />
+        <i id="brandIconDefault" class="fa-solid fa-notes-medical"></i>
+        <div>
+          <div class="brand-title" id="brandSiteName">Historias Clínicas</div>
+          <div class="brand-sub">Auxiliar de Enfermería · Plan EBS</div>
+        </div>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" title="Alternar tema claro/oscuro">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+
+      <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="#" data-page="inicio" class="nav-link active"><i class="fa-solid fa-house"></i> Inicio</a>
+        <a href="#" data-page="nueva" class="nav-link"><i class="fa-solid fa-file-circle-plus"></i> Nueva Historia</a>
+        <a href="#" data-page="buscar" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Buscar</a>
+        <a href="#" data-page="planCuidado" class="nav-link"><i class="fa-solid fa-hand-holding-heart"></i> Plan de Cuidado</a>
+        <a href="#" data-page="contacto" class="nav-link"><i class="fa-solid fa-envelope"></i> Contacto</a>
+        <a href="#" data-page="admin" class="nav-link nav-admin hidden" id="navAdmin"><i class="fa-solid fa-gear"></i> Administración</a>
+        <a href="#" id="btnLogout" class="nav-link"><i class="fa-solid fa-right-from-bracket"></i> Salir</a>
+      </nav>
+    </header>
+
+    <!-- AUTH -->
+    <main class="container">
+      <section id="loginSection" class="card auth-card">
+        <h1 class="h1">Acceso</h1>
+        <p class="muted">Inicia sesión como auxiliar de enfermería.</p>
+
+        <form id="loginForm" class="form">
+          <div class="field">
+            <label for="username">Usuario</label>
+            <input id="username" name="username" type="text" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-lock"></i> Entrar
+          </button>
+          <div id="loginError" class="error hidden" role="alert"></div>
+        </form>
+
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="dashboardSection" class="hidden">
+        <div class="page-head">
+          <h2 class="h2">Bienvenido, <span id="auxName">Auxiliar</span></h2>
+          <div class="page-sub muted">Gestión de historias clínicas con Plan de Cuidados EBS.</div>
+        </div>
+
+        <div class="grid cards">
+          <div class="card stat">
+            <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+            <div>
+              <div class="stat-label">Total historias</div>
+              <div class="stat-value" id="statTotal">0</div>
+            </div>
+          </div>
+          <div class="card stat">
+            <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div>
+              <div class="stat-label">Historias del mes</div>
+              <div class="stat-value" id="statMonth">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">Historias por día (últimos 7 días)</div>
+              <div class="muted">Gráfico simple usando Chart.js.</div>
+            </div>
+            <div class="badge"><i class="fa-solid fa-chart-simple"></i> Reporte</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chartCanvas" height="120"></canvas>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="btn btn-primary" id="btnNuevaDesdeDash">
+            <i class="fa-solid fa-plus"></i> Crear historia
+          </button>
+          <button class="btn" id="btnBuscarDesdeDash">
+            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+          </button>
+        </div>
+      </section>
+
+      <!-- FORM NUEVA -->
+      <section id="nuevaSection" class="hidden">
+        <div class="page-head">
+          <h2 class="h2">Nueva Historia Clínica</h2>
+          <div class="page-sub muted">Complete los datos del paciente, nota auxiliar y Plan de Cuidados EBS.</div>
+        </div>
+
+        <div class="card">
+          <form id="historiaForm" class="form grid2">
+            <div class="form-section" style="grid-column: 1 / -1;">
+              <div class="section-title">GENERACIÓN</div>
+              <div class="grid gen-row">
+                <div class="field">
+                  <label>Consecutivo</label>
+                  <input id="consecutivo" type="text" readonly />
+                </div>
+                <div class="field">
+                  <label>Auxiliar</label>
+                  <input id="auxiliarFirma" type="text" readonly />
+                </div>
+              </div>
+            </div>
+
+            <!-- DATOS PERSONALES -->
+            <div class="form-section" style="grid-column: 1 / -1;">
+              <div class="section-title">DATOS PERSONALES</div>
+              <div class="grid gen-row">
+                <div class="field">
+                  <label for="nombrePaciente">Nombre Paciente <span class="req">*</span></label>
+                  <input id="nombrePaciente" name="nombrePaciente" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="identificacion">Identificación <span class="req">*</span></label>
+                  <input id="identificacion" name="identificacion" type="text" required />
+                </div>
+
+                <div class="field">
+                  <label for="sexo">Sexo</label>
+                  <select id="sexo" name="sexo">
+                    <option>Masculino</option>
+                    <option>Femenino</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="fechaNacimiento">Fecha Nacimiento</label>
+                  <input id="fechaNacimiento" type="date" />
+                </div>
+
+                <div class="field">
+                  <label for="edadActual">Edad Actual</label>
+                  <input id="edadActual" type="number" readonly />
+                </div>
+
+                <div class="field">
+                  <label for="estadoCivil">Estado Civil</label>
+                  <select id="estadoCivil" name="estadoCivil">
+                    <option>Soltero</option>
+                    <option>Casado</option>
+                    <option>Divorciado</option>
+                    <option>Viudo</option>
+                    <option>Unión Libre</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="direccion">Dirección</label>
+                  <input id="direccion" name="direccion" type="text" />
+                </div>
+
+                <div class="field">
+                  <label for="telefono">Teléfono</label>
+                  <input id="telefono" name="telefono" type="tel" />
+                </div>
+
+                <div class="field">
+                  <label for="procedencia">Procedencia</label>
+                  <input id="procedencia" name="procedencia" type="text" />
+                </div>
+
+                <div class="field">
+                  <label for="ocupacion">Ocupación</label>
+                  <input id="ocupacion" name="ocupacion" type="text" />
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="eapb">EAPB</label>
+                  <input id="eapb" name="eapb" type="text" />
+                </div>
+              </div>
+            </div>
+
+            <!-- NOTA AUXILIAR -->
+            <div class="form-section" style="grid-column: 1 / -1;">
+              <div class="section-title">NOTA AUXILIAR DE ENFERMERÍA</div>
+              <div class="grid gen-row">
+                <div class="field">
+                  <label for="fechaHoraAtencion">Fecha y hora de atención</label>
+                  <input id="fechaHoraAtencion" type="datetime-local" />
+                </div>
+
+                <div class="field">
+                  <label for="ta">Presión arterial (mmHg)</label>
+                  <input id="ta" name="ta" type="text" placeholder="Ej: 120/80" />
+                </div>
+                <div class="field">
+                  <label for="fc">Frecuencia cardíaca (lpm)</label>
+                  <input id="fc" name="fc" type="number" />
+                </div>
+                <div class="field">
+                  <label for="fr">Frecuencia respiratoria (rpm)</label>
+                  <input id="fr" name="fr" type="number" />
+                </div>
+                <div class="field">
+                  <label for="temp">Temperatura (°C)</label>
+                  <input id="temp" name="temp" type="number" step="0.1" />
+                </div>
+                <div class="field">
+                  <label for="spo2">Saturación O2 (%)</label>
+                  <input id="spo2" name="spo2" type="number" />
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="motivoConsulta">Motivo de consulta</label>
+                  <textarea id="motivoConsulta" name="motivoConsulta" rows="3"></textarea>
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="enfermedadActual">Enfermedad actual</label>
+                  <textarea id="enfermedadActual" name="enfermedadActual" rows="3"></textarea>
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label>Antecedentes</label>
+                  <div class="checkboxes" id="antecedentes">
+                    <label class="check"><input type="checkbox" value="HTA" /> HTA</label>
+                    <label class="check"><input type="checkbox" value="Diabetes" /> Diabetes</label>
+                    <label class="check"><input type="checkbox" value="Cáncer" /> Cáncer</label>
+                    <label class="check"><input type="checkbox" value="Alergias" /> Alergias</label>
+                    <label class="check"><input type="checkbox" value="Cardiopatías" /> Cardiopatías</label>
+                    <label class="check"><input type="checkbox" value="EPOC" /> EPOC</label>
+                    <label class="check"><input type="checkbox" value="Otros" /> Otros</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PLAN EBS -->
+            <div class="form-section" style="grid-column: 1 / -1;">
+              <div class="section-title">PLAN DE CUIDADOS EBS</div>
+              <div class="grid plan3">
+                <div class="subsection">
+                  <div class="sub-title">ENTORNOS</div>
+                  <div class="checkboxes">
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno físico: Hospitalario" /> Hospitalario</label>
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno físico: Domiciliario" /> Domiciliario</label>
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno físico: Ambulatorio" /> Ambulatorio</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno social: Acompañamiento familiar" /> Acompañamiento familiar</label>
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno social: Red de apoyo" /> Red de apoyo</label>
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno social: Aislamiento social" /> Aislamiento social</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno institucional: Remisión a especialista" /> Remisión a especialista</label>
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno institucional: Hospitalización domiciliaria" /> Hospitalización domiciliaria</label>
+                    <label class="check"><input type="checkbox" data-ebs="entornos" value="Entorno institucional: Urgencias" /> Urgencias</label>
+                  </div>
+                </div>
+
+                <div class="subsection">
+                  <div class="sub-title">BARRERAS</div>
+                  <div class="checkboxes">
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Económicas: Falta de recursos" /> Falta de recursos</label>
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Económicas: Sin cobertura EAPB" /> Sin cobertura EAPB</label>
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Económicas: Medicamentos no cubiertos" /> Medicamentos no cubiertos</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Geográficas: Lejanía al centro de salud" /> Lejanía al centro de salud</label>
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Geográficas: Dificultad de transporte" /> Dificultad de transporte</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Culturales: Creencias religiosas" /> Creencias religiosas</label>
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Culturales: Barrera idiomática" /> Barrera idiomática</label>
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Culturales: Desconocimiento de enfermedad" /> Desconocimiento de enfermedad</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Cognitivas: Deterioro cognitivo" /> Deterioro cognitivo</label>
+                    <label class="check"><input type="checkbox" data-ebs="barreras" value="Cognitivas: Baja adherencia al tratamiento" /> Baja adherencia al tratamiento</label>
+                  </div>
+                </div>
+
+                <div class="subsection">
+                  <div class="sub-title">SÍNTOMAS</div>
+                  <div class="checkboxes">
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Dolor: Agudo" /> Agudo</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Dolor: Crónico" /> Crónico</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Dolor: Irradiado" /> Irradiado</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Respiratorios: Disnea" /> Disnea</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Respiratorios: Tos" /> Tos</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Respiratorios: Expectoración" /> Expectoración</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Gastrointestinales: Náuseas" /> Náuseas</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Gastrointestinales: Vómito" /> Vómito</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Gastrointestinales: Diarrea" /> Diarrea</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Gastrointestinales: Estreñimiento" /> Estreñimiento</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Neurológicos: Mareo" /> Mareo</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Neurológicos: Cefalea" /> Cefalea</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Neurológicos: Convulsiones" /> Convulsiones</label>
+
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Psicológicos: Ansiedad" /> Ansiedad</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Psicológicos: Depresión" /> Depresión</label>
+                    <label class="check"><input type="checkbox" data-ebs="sintomas" value="Psicológicos: Insomnio" /> Insomnio</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DIAGNÓSTICO Y PLAN -->
+            <div class="form-section" style="grid-column: 1 / -1;">
+              <div class="section-title">DIAGNÓSTICO Y PLAN</div>
+              <div class="grid gen-row">
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="diagPrincipal">Diagnóstico principal <span class="req">*</span></label>
+                  <input id="diagPrincipal" type="text" required />
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="diagSecundarios">Diagnósticos secundarios</label>
+                  <textarea id="diagSecundarios" rows="2"></textarea>
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="planCuidadosEbs">Plan de cuidados EBS detallado</label>
+                  <textarea id="planCuidadosEbs" rows="4" required></textarea>
+                </div>
+
+                <div class="field">
+                  <label for="proximaValoracion">Próxima valoración</label>
+                  <input id="proximaValoracion" type="date" />
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="obsFinales">Observaciones finales</label>
+                  <textarea id="obsFinales" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions" style="grid-column: 1 / -1;">
+              <button class="btn btn-primary" type="submit" id="btnGuardar">
+                <i class="fa-solid fa-floppy-disk"></i> Guardar Historia
+              </button>
+              <button class="btn" type="button" id="btnDescargar">
+                <i class="fa-solid fa-file-arrow-down"></i> Descargar PDF
+              </button>
+              <div class="muted small" id="saveStatus" aria-live="polite"></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top: 16px;">
+          <div class="section-title" style="margin-bottom: 10px;">Vista previa para PDF</div>
+          <div id="pdfPreview" class="pdf-preview" aria-label="Vista previa de la historia">
+            <!-- Se llena desde JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- BUSCAR -->
+      <section id="buscarSection" class="hidden">
+        <div class="page-head">
+          <h2 class="h2">Buscar Historias</h2>
+          <div class="page-sub muted">La búsqueda se realiza por nombre, identificación, fechas, consecutivo y diagnóstico.</div>
+        </div>
+
+        <div class="card">
+          <form id="buscarForm" class="search-form">
+            <div class="grid gen-row">
+              <div class="field">
+                <label for="qNombre">Nombre del paciente</label>
+                <input id="qNombre" type="text" placeholder="Ej: Juan" />
+              </div>
+              <div class="field">
+                <label for="qIdent">Identificación</label>
+                <input id="qIdent" type="text" placeholder="Ej: 123456" />
+              </div>
+
+              <div class="field">
+                <label for="qDesde">Fecha desde</label>
+                <input id="qDesde" type="date" />
+              </div>
+              <div class="field">
+                <label for="qHasta">Fecha hasta</label>
+                <input id="qHasta" type="date" />
+              </div>
+
+              <div class="field">
+                <label for="qConsec">Consecutivo</label>
+                <input id="qConsec" type="text" placeholder="Ej: HC-20240501-000001" />
+              </div>
+
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="qDiag">Diagnóstico principal</label>
+                <input id="qDiag" type="text" placeholder="Ej: Insuficiencia respiratoria" />
+              </div>
+            </div>
+
+            <div class="form-actions" style="justify-content: flex-end;">
+              <button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+              <button class="btn" type="button" id="btnLimpiarBuscar"><i class="fa-solid fa-rotate-left"></i> Limpiar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top: 16px; overflow-x: auto;">
+          <table class="table" id="resultTable">
+            <thead>
+              <tr>
+                <th>Consecutivo</th>
+                <th>Fecha</th>
+                <th>Paciente</th>
+                <th>Identificación</th>
+                <th>Diagnóstico</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody">
+              <!-- JS -->
+            </tbody>
+          </table>
+          <div id="noResults" class="muted hidden">No hay resultados.</div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: PLAN DE CUIDADO -->
+      <section id="planCuidadoSection" class="hidden">
+        <div class="page-head">
+          <h2 class="h2"><i class="fa-solid fa-hand-holding-heart" style="color:var(--teal)"></i> Plan de Cuidados EBS</h2>
+          <div class="page-sub muted">Enfoque Biopsicosocial para Auxiliares de Enfermería</div>
+        </div>
+        <div class="plan-hero card">
+          <div class="plan-hero-icon"><i class="fa-solid fa-stethoscope"></i></div>
+          <div>
+            <h3 class="plan-hero-title">¿Qué es el Plan EBS?</h3>
+            <p class="plan-hero-desc">El Plan de Cuidados EBS (Entornos, Barreras, Síntomas) es una metodología estructurada que permite a la auxiliar de enfermería identificar y documentar de forma integral las necesidades del paciente, considerando su contexto social, físico y clínico.</p>
+          </div>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-card card">
+            <div class="plan-card-icon" style="background:rgba(13,148,136,0.1);color:var(--teal)"><i class="fa-solid fa-building-columns"></i></div>
+            <h4>Entornos</h4>
+            <p>Identificación del contexto donde se encuentra el paciente: <strong>físico</strong> (hospitalario, domiciliario, ambulatorio), <strong>social</strong> (red de apoyo, acompañamiento familiar) e <strong>institucional</strong> (remisiones, urgencias).</p>
+          </div>
+          <div class="plan-card card">
+            <div class="plan-card-icon" style="background:rgba(239,68,68,0.08);color:#ef4444"><i class="fa-solid fa-road-barrier"></i></div>
+            <h4>Barreras</h4>
+            <p>Obstáculos que impiden el acceso o la adherencia al tratamiento: <strong>económicas</strong> (falta de recursos, medicamentos), <strong>geográficas</strong> (distancia, transporte) y <strong>culturales/cognitivas</strong> (creencias, idioma, adherencia).</p>
+          </div>
+          <div class="plan-card card">
+            <div class="plan-card-icon" style="background:rgba(168,85,247,0.08);color:#a855f7"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h4>Síntomas</h4>
+            <p>Valoración detallada de los síntomas presentes: <strong>dolor</strong>, <strong>respiratorios</strong>, <strong>gastrointestinales</strong>, <strong>neurológicos</strong> y <strong>psicológicos</strong>, para una atención integral y personalizada.</p>
+          </div>
+          <div class="plan-card card">
+            <div class="plan-card-icon" style="background:rgba(59,130,246,0.08);color:#3b82f6"><i class="fa-solid fa-file-medical"></i></div>
+            <h4>Documentación</h4>
+            <p>Cada historia clínica generada incluye automáticamente el plan EBS con la evaluación de entornos, barreras y síntomas, más los signos vitales, diagnóstico y plan de seguimiento.</p>
+          </div>
+          <div class="plan-card card">
+            <div class="plan-card-icon" style="background:rgba(249,115,22,0.08);color:#f97316"><i class="fa-solid fa-user-nurse"></i></div>
+            <h4>Rol del Auxiliar</h4>
+            <p>El auxiliar de enfermería es el primer punto de contacto. Su función es valorar, registrar y documentar con precisión para garantizar continuidad y calidad en la atención al paciente.</p>
+          </div>
+          <div class="plan-card card">
+            <div class="plan-card-icon" style="background:rgba(234,179,8,0.08);color:#eab308"><i class="fa-solid fa-chart-line"></i></div>
+            <h4>Seguimiento</h4>
+            <p>El plan incluye fecha de próxima valoración y observaciones finales para garantizar el seguimiento continuo, la evolución del paciente y la actualización del plan de cuidados.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN: CONTACTO -->
+      <section id="contactoSection" class="hidden">
+        <div class="page-head">
+          <h2 class="h2"><i class="fa-solid fa-envelope" style="color:var(--teal)"></i> Contacto</h2>
+          <div class="page-sub muted">Información de contacto y atención</div>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-card card" id="contactCardEmail">
+            <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div class="contact-label">Correo electrónico</div>
+            <div class="contact-value" id="contactEmailVal">—</div>
+          </div>
+          <div class="contact-card card" id="contactCardTel">
+            <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+            <div class="contact-label">Teléfono</div>
+            <div class="contact-value" id="contactTelVal">—</div>
+          </div>
+          <div class="contact-card card" id="contactCardDir">
+            <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="contact-label">Dirección</div>
+            <div class="contact-value" id="contactDirVal">—</div>
+          </div>
+        </div>
+        <div class="card contact-message">
+          <i class="fa-solid fa-circle-info" style="color:var(--teal);margin-right:8px"></i>
+          Para actualizar la información de contacto, el administrador debe ingresar al <strong>Panel de Administración</strong>.
+        </div>
+      </section>
+
+      <!-- SECCIÓN: ADMINISTRACIÓN -->
+      <section id="adminSection" class="hidden">
+        <div class="page-head">
+          <h2 class="h2"><i class="fa-solid fa-gear" style="color:var(--teal)"></i> Panel de Administración</h2>
+          <div class="page-sub muted">Configuración general del sistema. Solo visible para el administrador.</div>
+        </div>
+
+        <div class="admin-grid">
+          <!-- Identidad del sitio -->
+          <div class="card admin-card">
+            <div class="admin-card-title"><i class="fa-solid fa-id-card"></i> Identidad del Sitio</div>
+            <div class="field">
+              <label for="adminSiteName">Nombre del sitio / clínica</label>
+              <input id="adminSiteName" type="text" placeholder="Ej: Clínica San Rafael" />
+            </div>
+            <div class="field">
+              <label>Logo de la clínica</label>
+              <div class="upload-zone" id="logoUploadZone">
+                <i class="fa-solid fa-image"></i>
+                <span>Haz clic o arrastra una imagen</span>
+                <input id="adminLogoInput" type="file" accept="image/*" class="upload-input" />
+              </div>
+              <div id="logoPreviewWrap" class="upload-preview hidden">
+                <img id="logoPreviewImg" src="" alt="Vista previa logo" />
+                <button class="btn btn-sm btn-danger" id="btnRemoveLogo"><i class="fa-solid fa-trash"></i> Quitar logo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auxiliar de Enfermería -->
+          <div class="card admin-card">
+            <div class="admin-card-title"><i class="fa-solid fa-user-nurse"></i> Auxiliar de Enfermería</div>
+            <div class="field">
+              <label for="adminNombreAux">Nombre completo de la auxiliar</label>
+              <input id="adminNombreAux" type="text" placeholder="Ej: María González Ríos" />
+            </div>
+            <div class="field">
+              <label>Firma electrónica</label>
+              <div class="upload-zone" id="firmaUploadZone">
+                <i class="fa-solid fa-signature"></i>
+                <span>Sube una imagen de la firma (PNG recomendado)</span>
+                <input id="adminFirmaInput" type="file" accept="image/*" class="upload-input" />
+              </div>
+              <div id="firmaPreviewWrap" class="upload-preview hidden">
+                <img id="firmaPreviewImg" src="" alt="Vista previa firma" class="firma-preview" />
+                <button class="btn btn-sm btn-danger" id="btnRemoveFirma"><i class="fa-solid fa-trash"></i> Quitar firma</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Información de Contacto -->
+          <div class="card admin-card" style="grid-column: 1 / -1;">
+            <div class="admin-card-title"><i class="fa-solid fa-address-book"></i> Información de Contacto</div>
+            <div class="grid gen-row">
+              <div class="field">
+                <label for="adminEmail">Correo electrónico</label>
+                <input id="adminEmail" type="email" placeholder="contacto@clinica.com" />
+              </div>
+              <div class="field">
+                <label for="adminTel">Teléfono</label>
+                <input id="adminTel" type="tel" placeholder="+57 300 000 0000" />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="adminDireccion">Dirección</label>
+                <input id="adminDireccion" type="text" placeholder="Calle 123 # 45-67, Ciudad" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top:20px">
+          <button class="btn btn-primary" id="btnSaveConfig">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar configuración
+          </button>
+          <div class="muted small" id="adminStatus" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- MODAL DETALLE -->
+      <div class="modal-backdrop hidden" id="modalBackdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div class="modal-head">
+            <h3 id="modalTitle" class="modal-title">Detalle</h3>
+            <button class="icon-btn" id="modalClose" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body" id="modalBody"></div>
+          <div class="modal-foot">
+            <button class="btn btn-primary" id="modalEditar"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+            <button class="btn" id="modalDescargar"><i class="fa-solid fa-file-arrow-down"></i> Descargar PDF</button>
+            <button class="btn btn-danger" id="modalEliminar"><i class="fa-solid fa-trash"></i> Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+  <!-- jsPDF standalone: expone window.jspdf.jsPDF para generación directa de PDF -->
+  <script src="./vendor/jspdf.umd.min.js"></script>
+
+  <script src="./vendor/html2pdf.bundle.min.js"></script>
+
+
+  <script src="./script.js"></script>
+</body>
+</html>
+
